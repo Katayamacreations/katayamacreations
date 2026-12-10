@@ -1,0 +1,54 @@
+/* ---------- Falling snow (all pages) ---------- */
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  overflow: hidden;
+}
+.snowflake {
+  position: absolute;
+  top: -5vh;
+  color: #fff;
+  user-select: none;
+  line-height: 1;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+  will-change: transform;
+  animation-name: snowFall, snowSway;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  animation-direction: normal, alternate;
+}
+@keyframes snowFall {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(110vh); }
+}
+@keyframes snowSway {
+  0%   { margin-left: 0; }
+  100% { margin-left: 40px; }
+}
+
+/* ---------- Christmas garland (home page only) ---------- */
+.garland {
+  position: relative;
+  height: 64px;
+  margin-bottom: -20px;
+  pointer-events: none;
+  z-index: 50;
+  overflow: visible;
+}
+.garland svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.garland .bulb { animation: bulbTwinkle 1.6s ease-in-out infinite alternate; }
+@keyframes bulbTwinkle {
+  0%   { opacity: 1; }
+  100% { opacity: 0.45; }
+}
+
+@media (max-width: 768px) {
+  .garland { height: 44px; margin-bottom: -14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake, .garland .bulb { animation: none; }
+  .snow-layer { display: none; }
+}
