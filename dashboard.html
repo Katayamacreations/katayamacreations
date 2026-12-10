@@ -469,11 +469,11 @@
     <a href="#orderSection" class="book-tile" aria-label="Order the $22 Kindle Blind Date Box">
       <img src="/assets/kindle-blind-date.png" alt="$22 Kindle Blind Date Box — includes Kindle download code, 2 coasters, self-care goodies, tea or hot chocolate, stickers, pin, and a magnetic bookmark">
     </a>
-    <a href="#orderSection" class="book-tile" aria-label="Order the $27 Blind Date with a Book">
-      <img src="/assets/blind-date-book.png" alt="$27 Blind Date with a Book — includes self care items, pen/highlighter, tabs, stickers, a bookmark, and hot chocolate">
+    <a href="#orderSection" class="book-tile" aria-label="Order the $25 Blind Date with a Book">
+      <img src="/assets/blind-date-book.png" alt="$25 Blind Date with a Book — includes self care items, pen/highlighter, tabs, stickers, a bookmark, and hot chocolate">
     </a>
-    <a href="#orderSection" class="book-tile" aria-label="Order the $50 Blind Date with a Book Box — the ultimate bookish surprise">
-      <img src="/assets/blind-date-book-deluxe.png" alt="$50 Blind Date with a Book Box — the ultimate bookish surprise with double the goodies, tote, pencil bag, glass bookish cup, tea, and hot chocolate">
+    <a href="#orderSection" class="book-tile" aria-label="Order the $45 Blind Date with a Book Box — the ultimate bookish surprise">
+      <img src="/assets/blind-date-book-deluxe.png" alt="$45 Blind Date with a Book Box — the ultimate bookish surprise with double the goodies, tote, pencil bag, glass bookish cup, tea, and hot chocolate">
     </a>
   </div>
 </section>
@@ -851,8 +851,8 @@
 
   const BUNDLES = [
     { id: 'kindle',   label: 'Blind Date with a Kindle Box',        price: 22 },
-    { id: 'original', label: 'Blind Date with a Book Original',     price: 27 },
-    { id: 'ultimate', label: 'Blind Date with a Book Ultimate Box', price: 50 },
+    { id: 'original', label: 'Blind Date with a Book Original',     price: 25 },
+    { id: 'ultimate', label: 'Blind Date with a Book Ultimate Box', price: 45 },
     { id: 'glasses',  label: 'Bookish Glasses',                     price: 15, merch: true },
     { id: 'totes',    label: 'Totes',                               price: 10, merch: true },
   ];
@@ -994,6 +994,11 @@
     if (raw) cart = JSON.parse(raw);
   } catch (_) {}
   cart = Array.isArray(cart) ? cart.filter(item => item && item.bundleId !== 'raffle') : [];
+  // Always charge the current price, even for carts saved earlier or re-orders of past orders.
+  for (const item of cart) {
+    const current = BUNDLES.find(b => b.id === item.bundleId);
+    if (current) item.price = current.price;
+  }
   saveCart();
 
   // If we arrived here from a re-order on /orders.html, honor the pending state.
