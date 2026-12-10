@@ -303,7 +303,7 @@ export const SAMPLE_ORDER: OrderData = {
     {
       bundleId: 'deluxe',
       bundleLabel: 'The Deluxe Date',
-      price: 27,
+      price: 25,
       qty: 1,
       theme: 'thriller',
       color: 'black',
