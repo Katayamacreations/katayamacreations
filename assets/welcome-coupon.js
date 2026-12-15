@@ -1,7 +1,7 @@
 (function () {
   var CODE = 'WELCOME5';
-  var SEEN_KEY = 'kc_welcome_coupon_seen';
-  try { if (localStorage.getItem(SEEN_KEY)) return; } catch (_) { return; }
+  // Shows once on every page load. The code itself is limited to one use per
+  // account on the server (see netlify/functions/_coupons.mts).
   if (/^\/admin/.test(location.pathname)) return;
 
   var css = document.createElement('style');
@@ -20,7 +20,6 @@
   ].join('');
   document.head.appendChild(css);
 
-  function markSeen() { try { localStorage.setItem(SEEN_KEY, '1'); } catch (_) {} }
   function saveCode() { try { localStorage.setItem('kc_coupon_code', CODE); } catch (_) {} }
 
   function open() {
@@ -41,7 +40,6 @@
       '</div>';
     document.body.appendChild(wrap);
     requestAnimationFrame(function () { wrap.classList.add('show'); });
-    markSeen();
 
     function close() {
       wrap.classList.remove('show');
