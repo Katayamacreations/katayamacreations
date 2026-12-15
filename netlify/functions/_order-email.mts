@@ -29,6 +29,8 @@ export interface OrderData {
   subtotal: string
   shippingCost: string
   tip?: string
+  couponCode?: string
+  discount?: string
   total: string
   paymentDeadline: string
   orderNotes: string
@@ -112,6 +114,11 @@ export function renderOrderEmailHtml(o: OrderData): string {
     ? `<tr><td style="color:${COLORS.body};padding:4px 0;">Tip</td><td style="text-align:right;color:${COLORS.body};padding:4px 0;">$${escapeHtml(o.tip!)}</td></tr>`
     : ''
 
+  const discountValue = parseFloat(o.discount || '0')
+  const discountRow = discountValue > 0
+    ? `<tr><td style="color:#b8e0c2;padding:4px 0;">Discount${o.couponCode ? ` (${escapeHtml(o.couponCode)})` : ''}</td><td style="text-align:right;color:#b8e0c2;padding:4px 0;">−$${escapeHtml(o.discount!)}</td></tr>`
+    : ''
+
   const billingBlock = hasSeparateBilling(o)
     ? `<p style="margin:8px 0 0;line-height:1.5;color:${COLORS.body};font-size:14px;"><strong>Bill to:</strong> ${escapeHtml(o.billingAddress1 || '')}${o.billingAddress2 ? `, ${escapeHtml(o.billingAddress2)}` : ''}, ${escapeHtml(o.billingCity || '')}${o.billingState ? `, ${escapeHtml(o.billingState)}` : ''}${o.billingZip ? ` ${escapeHtml(o.billingZip)}` : ''}</p>`
     : ''
@@ -125,6 +132,7 @@ export function renderOrderEmailHtml(o: OrderData): string {
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px;">
   <tr><td style="color:${COLORS.body};padding:4px 0;">Subtotal</td><td style="text-align:right;color:${COLORS.body};padding:4px 0;">$${escapeHtml(o.subtotal)}</td></tr>
+  ${discountRow}
   <tr><td style="color:${COLORS.body};padding:4px 0;">Shipping ${o.shippingMethod ? `<span style="font-size:12px;color:${COLORS.muted};">(${escapeHtml(o.shippingMethod)})</span>` : ''}</td><td style="text-align:right;color:${COLORS.body};padding:4px 0;">$${escapeHtml(o.shippingCost)}</td></tr>
   ${tipRow}
   <tr><td style="color:${COLORS.heading};font-weight:700;font-size:16px;padding:10px 0;border-top:1px solid rgba(192,192,210,0.2);">Total</td><td style="text-align:right;color:${COLORS.heading};font-weight:700;font-size:16px;padding:10px 0;border-top:1px solid rgba(192,192,210,0.2);">$${escapeHtml(o.total)}</td></tr>
@@ -252,6 +260,7 @@ export function renderOrderSummaryText(o: OrderData): string {
   }
   lines.push('')
   lines.push(`Subtotal:  $${o.subtotal}`)
+  if (parseFloat(o.discount || '0') > 0) lines.push(`Discount:  -$${o.discount}${o.couponCode ? ` (${o.couponCode})` : ''}`)
   lines.push(`Shipping:  $${o.shippingCost}${o.shippingMethod ? ` (${o.shippingMethod})` : ''}`)
   const tipVal = parseFloat(o.tip || '0')
   if (tipVal > 0) lines.push(`Tip:       $${o.tip}`)

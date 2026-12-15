@@ -5,6 +5,7 @@ import { renderOrderEmailHtml, renderOrderEmailText, renderOrderSummaryText, typ
 import { sendEmail } from './_send-email.mjs'
 import { isEmailVerified } from './_verification.mjs'
 import { ALERT_RECIPIENTS } from './_admin.mjs'
+import { checkCoupon } from './_coupons.mjs'
 import { db } from '../../db/index.js'
 import { notifications } from '../../db/schema.js'
 
@@ -28,6 +29,7 @@ interface IncomingOrder {
   billingState?: string
   billingZip?: string
   tip?: string
+  couponCode?: string
   total?: string
   paymentDeadline?: string
   paymentMethod?: string
@@ -66,6 +68,19 @@ export default async (req: Request, _context: Context) => {
 
   if (!Array.isArray(body.cart) || body.cart.length === 0) {
     return new Response('Cart is empty', { status: 400 })
+  }
+
+  // Re-check any discount code on the server so a code can't be reused or made up.
+  let couponCode = ''
+  let discount = 0
+  if (body.couponCode) {
+    const result = await checkCoupon(user.id, body.couponCode)
+    if (!result.ok) {
+      return new Response(`Discount code problem: ${result.error} Please remove it and try again.`, { status: 400 })
+    }
+    const subtotalNum = Number(body.subtotal) || 0
+    couponCode = result.coupon.code
+    discount = Math.min(result.coupon.amount, Math.max(0, subtotalNum))
   }
 
   const configStore = getStore('site-config')
@@ -153,6 +168,8 @@ export default async (req: Request, _context: Context) => {
     subtotal: String(body.subtotal || '0.00'),
     shippingCost: String(body.shippingCost || '0.00'),
     tip: String(body.tip || '0.00'),
+    couponCode,
+    discount: discount.toFixed(2),
     total: String(body.total || '0.00'),
     paymentDeadline: String(body.paymentDeadline || ''),
     orderNotes: String(body.orderNotes || ''),

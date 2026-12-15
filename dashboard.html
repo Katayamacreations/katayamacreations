@@ -240,6 +240,28 @@
       color: #8b87a0;
       margin-top: 6px;
     }
+    .coupon-section {
+      border-top: 1px solid rgba(192, 192, 210, 0.15);
+      padding-top: 14px;
+      margin-top: 10px;
+    }
+    .coupon-section label { margin-bottom: 8px; display: block; }
+    .coupon-row { display: flex; gap: 8px; }
+    .coupon-row input { flex: 1; text-transform: uppercase; }
+    .coupon-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(192, 192, 210, 0.4);
+      background: linear-gradient(135deg, #4a2d75 0%, #6b48a6 100%);
+      color: #e8e3f0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .coupon-btn:disabled { opacity: 0.6; cursor: default; }
+    .coupon-msg { font-size: 12px; margin-top: 8px; color: #8b87a0; }
+    .coupon-msg.ok { color: #b8e0c2; }
+    .coupon-msg.err { color: #f0b8a8; }
+    .coupon-remove { background: none; border: none; color: #c0bcd0; text-decoration: underline; cursor: pointer; font-size: 12px; padding: 0 0 0 6px; }
     .tip-section {
       border-top: 1px solid rgba(192, 192, 210, 0.15);
       padding-top: 14px;
@@ -628,6 +650,15 @@
       <div class="ship-note" id="shipNote"></div>
     </div>
 
+    <div class="coupon-section">
+      <label for="couponInput">Discount code</label>
+      <div class="coupon-row">
+        <input id="couponInput" type="text" placeholder="Enter code (e.g. WELCOME5)" autocomplete="off" maxlength="40">
+        <button type="button" class="coupon-btn" id="couponApply">Apply</button>
+      </div>
+      <div class="coupon-msg" id="couponMsg"></div>
+    </div>
+
     <div class="tip-section">
       <label>Add a tip for Megan</label>
       <div class="tip-buttons" id="tipButtons">
@@ -643,6 +674,7 @@
     </div>
 
     <div class="totals" style="margin-top: 0;">
+      <div class="totals-row" id="discountRow" style="display:none;color:#b8e0c2;"><span id="discountLabel">Discount</span><span id="discountDisplay">−$0.00</span></div>
       <div class="totals-row" id="tipRow" style="display:none;"><span>Tip</span><span id="tipDisplay">$0.00</span></div>
       <div class="totals-row grand"><span>Total</span><span id="total">$0.00</span></div>
     </div>
@@ -988,6 +1020,7 @@
   // cart state
   let cart = [];
   let tipAmount = 0;
+  let appliedCoupon = null; // { code, amount }
   let cartSyncTimer = null;
   try {
     const raw = sessionStorage.getItem(CART_KEY);
@@ -1218,8 +1251,18 @@
         : `Estimated transit: ${ship.info.days} business days.`;
     }
 
-    const total = subtotal + (ship.cost || 0) + tipAmount;
+    const discount = couponDiscount(subtotal);
+    const total = subtotal - discount + (ship.cost || 0) + tipAmount;
     document.getElementById('total').textContent = fmt(total);
+
+    const discountRow = document.getElementById('discountRow');
+    if (discount > 0) {
+      discountRow.style.display = 'flex';
+      document.getElementById('discountLabel').textContent = `Discount (${appliedCoupon.code})`;
+      document.getElementById('discountDisplay').textContent = `−${fmt(discount)}`;
+    } else {
+      discountRow.style.display = 'none';
+    }
 
     const tipRow = document.getElementById('tipRow');
     const tipDisplay = document.getElementById('tipDisplay');
@@ -1270,6 +1313,85 @@
   });
   zipInput.addEventListener('input', () => { syncLocalOption(); render(); });
   syncLocalOption();
+
+  function couponDiscount(subtotal) {
+    if (!appliedCoupon) return 0;
+    return Math.min(appliedCoupon.amount, Math.max(0, subtotal));
+  }
+
+  const couponInput = document.getElementById('couponInput');
+  const couponMsg = document.getElementById('couponMsg');
+  const couponBtn = document.getElementById('couponApply');
+
+  function showCouponMsg(text, kind) {
+    couponMsg.className = 'coupon-msg' + (kind ? ' ' + kind : '');
+    couponMsg.textContent = text;
+  }
+
+  function clearCoupon() {
+    appliedCoupon = null;
+    try { localStorage.removeItem('kc_coupon_code'); } catch (_) {}
+    couponInput.disabled = false;
+    couponBtn.disabled = false;
+    couponBtn.textContent = 'Apply';
+    showCouponMsg('', '');
+    render();
+  }
+
+  async function applyCoupon(code, { quiet = false } = {}) {
+    code = String(code || '').trim().toUpperCase();
+    if (!code) { showCouponMsg('Enter a code first.', 'err'); return; }
+    couponBtn.disabled = true;
+    couponBtn.textContent = 'Checking…';
+    try {
+      const token = await getAuthToken();
+      if (!token) {
+        showCouponMsg('Please sign in to use a discount code.', 'err');
+        return;
+      }
+      const res = await fetch('/api/validate-coupon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        appliedCoupon = null;
+        if (!quiet) showCouponMsg(data.error || 'That code could not be applied.', 'err');
+        else try { localStorage.removeItem('kc_coupon_code'); } catch (_) {}
+        return;
+      }
+      appliedCoupon = { code: data.code, amount: Number(data.amount) || 0 };
+      try { localStorage.setItem('kc_coupon_code', data.code); } catch (_) {}
+      couponInput.value = data.code;
+      couponInput.disabled = true;
+      couponMsg.className = 'coupon-msg ok';
+      couponMsg.innerHTML = `✓ ${escapeHtml(data.code)} applied — ${escapeHtml(data.description || '')}.<button type="button" class="coupon-remove" id="couponRemove">Remove</button>`;
+      document.getElementById('couponRemove').addEventListener('click', clearCoupon);
+    } catch (err) {
+      console.error(err);
+      if (!quiet) showCouponMsg('Could not check that code. Please try again.', 'err');
+    } finally {
+      if (!appliedCoupon) { couponBtn.disabled = false; couponBtn.textContent = 'Apply'; }
+      else { couponBtn.disabled = true; couponBtn.textContent = 'Applied'; }
+      render();
+    }
+  }
+
+  couponBtn.addEventListener('click', () => applyCoupon(couponInput.value));
+  couponInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); applyCoupon(couponInput.value); }
+  });
+
+  // Pre-fill a code saved from the welcome popup or a ?code= link.
+  (function prefillCoupon() {
+    let saved = '';
+    try { saved = new URLSearchParams(location.search).get('code') || localStorage.getItem('kc_coupon_code') || ''; } catch (_) {}
+    if (saved) {
+      couponInput.value = saved.toUpperCase();
+      setTimeout(() => applyCoupon(saved, { quiet: true }), 800);
+    }
+  })();
 
   document.getElementById('tipButtons').addEventListener('click', (e) => {
     const btn = e.target.closest('.tip-btn');
@@ -1327,7 +1449,8 @@
     const subtotal = cart.reduce((sum, it) => sum + it.price * it.qty, 0);
     const ship = computeShipping(subtotal);
     if (cart.length === 0 || ship.cost === null) return;
-    const total = subtotal + ship.cost + tipAmount;
+    const discount = couponDiscount(subtotal);
+    const total = subtotal - discount + ship.cost + tipAmount;
     const deadline = new Date(Date.now() + 24 * 60 * 60 * 1000);
     const customerName = document.getElementById('customerName').value.trim();
     const orderNotes = document.getElementById('orderNotes').value;
@@ -1345,6 +1468,27 @@
       return;
     }
 
+    // Make sure the discount code is still valid before taking payment.
+    if (appliedCoupon && discount > 0) {
+      try {
+        const res = await fetch('/api/validate-coupon', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ code: appliedCoupon.code }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          clearCoupon();
+          showCouponMsg(data.error || 'That code can no longer be applied.', 'err');
+          alert('Your discount code could not be applied, so it was removed. Please review your new total.');
+          return;
+        }
+      } catch (_) {
+        alert('Could not verify your discount code. Please try again.');
+        return;
+      }
+    }
+
     pendingOrderPayload = {
       customerName,
       orderNotes,
@@ -1360,6 +1504,7 @@
       state: ship.stateName,
       zip: zipInput.value.trim(),
       tip: tipAmount.toFixed(2),
+      couponCode: appliedCoupon && discount > 0 ? appliedCoupon.code : '',
       total: total.toFixed(2),
       paymentDeadline: deadline.toISOString(),
     };
@@ -1418,7 +1563,7 @@
 
           modal.classList.remove('show');
           showSuccess(true);
-          cart = []; saveCart(); render();
+          cart = []; saveCart(); clearCoupon();
         } catch (err) {
           console.error(err);
           alert('Payment went through but order confirmation failed. Please email ogmegbeast@gmail.com with your PayPal receipt.');
@@ -1508,7 +1653,7 @@
       modal.classList.remove('show');
       document.getElementById('venmoConfirm').style.display = 'none';
       showSuccess(false);
-      cart = []; saveCart(); render();
+      cart = []; saveCart(); clearCoupon();
     } catch (err) {
       console.error(err);
       alert('Could not save your order. Please email ogmegbeast@gmail.com with your Venmo receipt.');
@@ -1546,6 +1691,7 @@ document.getElementById('menuToggle').addEventListener('click', function() {
 });
 </script>
 <script src="/assets/holiday.js"></script>
+<script src="/assets/welcome-coupon.js"></script>
 <script src="/assets/new-order-notification.js"></script>
 <script src="/assets/notification-bell.js"></script>
 </body>
