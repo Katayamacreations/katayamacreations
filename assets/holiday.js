@@ -123,3 +123,89 @@
   var img = new Image();
   img.src = '/api/track?path=' + encodeURIComponent(location.pathname);
 })();
+
+// ---------- Christmas countdown with Santa's sleigh (home page only) ----------
+(function () {
+  var path = location.pathname.replace(/\/index\.html$/, '/');
+  if (path !== '/') return;
+
+  // Hide at 12:00 PM Pacific (PST, UTC-8) on Christmas Day 2026 = 20:00 UTC
+  var HIDE_AT = Date.UTC(2026, 11, 25, 20, 0, 0);
+  if (Date.now() >= HIDE_AT) return;
+
+  var box = document.createElement('div');
+  box.className = 'xmas-countdown';
+  box.setAttribute('role', 'timer');
+  box.setAttribute('aria-live', 'off');
+  box.innerHTML =
+    '<svg class="xmas-sleigh" viewBox="0 0 160 56" aria-hidden="true">' +
+      // reins
+      '<path d="M30 22 Q62 30 96 30" stroke="#d4af37" stroke-width="1" fill="none"/>' +
+      // reindeer (two)
+      [8, 30].map(function (x) {
+        return '<g class="xmas-deer" transform="translate(' + x + ' 0)">' +
+          '<path d="M2 8 l-3 -6 M2 8 l2 -7 M6 8 l2 -7 M6 8 l5 -5" stroke="#8d6e63" stroke-width="1.4" stroke-linecap="round" fill="none"/>' +
+          '<ellipse cx="4" cy="11" rx="3.2" ry="2.8" fill="#795548"/>' +
+          '<circle cx="1.2" cy="11.6" r="1.4" fill="#e53935"/>' +
+          '<path d="M6 13 Q9 17 10 19" stroke="#795548" stroke-width="3" fill="none"/>' +
+          '<ellipse cx="15" cy="21" rx="7" ry="4" fill="#795548"/>' +
+          '<path d="M10 24 l-2 6 M12 24 l1 6 M18 24 l2 6 M20 24 l3 5" stroke="#5d4037" stroke-width="1.5" stroke-linecap="round"/>' +
+        '</g>';
+      }).join('') +
+      // Santa
+      '<g>' +
+        '<ellipse cx="112" cy="24" rx="9" ry="8" fill="#d32f2f"/>' +
+        '<circle cx="110" cy="14" r="5" fill="#ffccbc"/>' +
+        '<path d="M105 15 Q110 24 115 15 Z" fill="#fff"/>' +
+        '<path d="M104 12 Q110 2 118 6 L116 11 Z" fill="#d32f2f"/>' +
+        '<circle cx="118.5" cy="6" r="1.8" fill="#fff"/>' +
+        '<rect x="104" y="10.5" width="12" height="2.4" rx="1.2" fill="#fff"/>' +
+        '<path d="M104 24 L97 29" stroke="#d32f2f" stroke-width="3" stroke-linecap="round"/>' +
+      '</g>' +
+      // gift sack
+      '<path d="M124 28 Q122 14 132 12 Q142 14 138 28 Z" fill="#6d4c41"/>' +
+      '<rect x="126" y="9" width="6" height="6" fill="#43a047"/><rect x="133" y="8" width="5" height="7" fill="#fdd835"/>' +
+      // sleigh body
+      '<path d="M94 26 H144 Q150 26 148 34 L144 40 H100 Q94 40 94 32 Z" fill="#c62828" stroke="#d4af37" stroke-width="1.2"/>' +
+      '<path d="M98 33 H142" stroke="#d4af37" stroke-width="0.8"/>' +
+      // runner
+      '<path d="M100 40 v6 M140 40 v6 M90 48 H146 Q154 48 154 42" stroke="#d4af37" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+    '</svg>' +
+    '<div class="xmas-title">Christmas Countdown</div>' +
+    '<div class="xmas-time"></div>';
+  document.body.appendChild(box);
+
+  var timeEl = box.querySelector('.xmas-time');
+
+  function unit(n, label) {
+    return '<span><b>' + n + '</b><small>' + label + '</small></span>';
+  }
+
+  var timer;
+  function tick() {
+    var now = new Date();
+    if (now.getTime() >= HIDE_AT) {
+      clearInterval(timer);
+      box.remove();
+      return;
+    }
+    var y = now.getFullYear();
+    // Christmas Day itself
+    if (now.getMonth() === 11 && now.getDate() === 25) {
+      timeEl.innerHTML = '<span class="xmas-merry">Merry Christmas! 🎄</span>';
+      box.setAttribute('aria-label', 'Merry Christmas!');
+      return;
+    }
+    var target = new Date(y, 11, 25);
+    var diff = Math.max(0, target - now);
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor(diff / 3600000) % 24;
+    var m = Math.floor(diff / 60000) % 60;
+    var s = Math.floor(diff / 1000) % 60;
+    function pad(v) { return v < 10 ? '0' + v : '' + v; }
+    timeEl.innerHTML = unit(d, d === 1 ? 'day' : 'days') + unit(pad(h), 'hrs') + unit(pad(m), 'min') + unit(pad(s), 'sec');
+    box.setAttribute('aria-label', d + ' days, ' + h + ' hours and ' + m + ' minutes until Christmas');
+  }
+  tick();
+  timer = setInterval(tick, 1000);
+})();

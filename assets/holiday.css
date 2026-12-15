@@ -52,3 +52,90 @@
   .snowflake, .garland .bulb { animation: none; }
   .snow-layer { display: none; }
 }
+
+/* ---------- Christmas countdown with Santa (home page only) ---------- */
+.xmas-countdown {
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 900;
+  width: 168px;
+  padding: 8px 10px 10px;
+  box-sizing: border-box;
+  background: rgba(20, 10, 40, 0.82);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  color: #f3eefa;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  pointer-events: none;
+  backdrop-filter: blur(3px);
+}
+.xmas-sleigh {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: -2px 0 2px;
+  animation: sleighBob 2.4s ease-in-out infinite;
+}
+.xmas-deer { animation: deerBob 0.9s ease-in-out infinite alternate; }
+.xmas-deer + .xmas-deer { animation-delay: 0.3s; }
+@keyframes sleighBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+@keyframes deerBob {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(-1.5px); }
+}
+.xmas-title {
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f2d675;
+  margin-bottom: 5px;
+}
+.xmas-time {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.xmas-time span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(198, 40, 40, 0.28);
+  border-radius: 6px;
+  padding: 3px 0 2px;
+}
+.xmas-time b {
+  font-size: 15px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.xmas-time small {
+  font-size: 9px;
+  color: #d8d2e6;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.xmas-time .xmas-merry {
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .xmas-countdown { width: 128px; right: 6px; padding: 6px 7px 7px; }
+  .xmas-title { font-size: 10px; }
+  .xmas-time b { font-size: 12px; }
+  .xmas-time small { font-size: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-sleigh, .xmas-deer { animation: none; }
+}
