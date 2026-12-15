@@ -3,6 +3,9 @@
   // Shows once on every page load. The code itself is limited to one use per
   // account on the server (see netlify/functions/_coupons.mts).
   if (/^\/admin/.test(location.pathname)) return;
+  // Once the visitor clicks "Shop now", keep the popup away for the rest of
+  // their visit so it doesn't reappear on the shop page.
+  try { if (sessionStorage.getItem('kc_coupon_dismissed') === '1') return; } catch (_) {}
 
   var css = document.createElement('style');
   css.textContent = [
@@ -58,7 +61,15 @@
         navigator.clipboard.writeText(CODE).then(done, done);
       } else { done(); }
     });
-    wrap.querySelector('.kc-shop').addEventListener('click', saveCode);
+    wrap.querySelector('.kc-shop').addEventListener('click', function (e) {
+      saveCode();
+      try { sessionStorage.setItem('kc_coupon_dismissed', '1'); } catch (_) {}
+      // Already on the shop page: just close the popup instead of reloading.
+      if (/^\/dashboard(\.html)?\/?$/.test(location.pathname)) {
+        e.preventDefault();
+        close();
+      }
+    });
   }
 
   setTimeout(open, 1500);
