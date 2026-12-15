@@ -843,6 +843,7 @@
       <div class="order-meta-row" style="margin-top:8px;">
         <span style="color:#c0bcd0;">Subtotal ${escapeHtml('$' + (o.subtotal || '0.00'))}</span>
         · Shipping ${escapeHtml('$' + (o.shippingCost || '0.00'))}
+        ${parseFloat(o.discount || '0') > 0 ? `· <span style="color:#b8e0c2;">Discount${o.couponCode ? ' (' + escapeHtml(o.couponCode) + ')' : ''} −${escapeHtml('$' + o.discount)}</span>` : ''}
         · Tip ${parseFloat(o.tip || '0') > 0 ? escapeHtml('$' + o.tip) : 'None'}
         · <span class="order-total">Total ${escapeHtml('$' + (o.total || '0.00'))}</span>
       </div>
@@ -929,6 +930,7 @@ document.getElementById('menuToggle').addEventListener('click', function() {
 });
 </script>
 <script src="/assets/holiday.js"></script>
+<script src="/assets/welcome-coupon.js"></script>
 <script src="/assets/new-order-notification.js"></script>
 <script src="/assets/user-notification-bell.js"></script>
 </body>
