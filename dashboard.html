@@ -1561,7 +1561,9 @@
           });
           if (!orderRes.ok) throw new Error('Order placement failed');
 
+          const burstFrom = document.getElementById('paypal-button-container').getBoundingClientRect();
           modal.classList.remove('show');
+          if (window.presentBurst) window.presentBurst(burstFrom);
           showSuccess(true);
           cart = []; saveCart(); clearCoupon();
         } catch (err) {
@@ -1650,8 +1652,10 @@
         body: JSON.stringify({ ...pendingOrderPayload, paymentMethod: 'venmo', paymentStatus: 'pending' }),
       });
       if (!orderRes.ok) throw new Error('Order placement failed');
+      const burstFrom = btn.getBoundingClientRect();
       modal.classList.remove('show');
       document.getElementById('venmoConfirm').style.display = 'none';
+      if (window.presentBurst) window.presentBurst(burstFrom);
       showSuccess(false);
       cart = []; saveCart(); clearCoupon();
     } catch (err) {
@@ -1691,6 +1695,7 @@ document.getElementById('menuToggle').addEventListener('click', function() {
 });
 </script>
 <script src="/assets/holiday.js"></script>
+<script src="/assets/present-burst.js"></script>
 <script src="/assets/welcome-coupon.js"></script>
 <script src="/assets/new-order-notification.js"></script>
 <script src="/assets/notification-bell.js"></script>
