@@ -598,7 +598,7 @@
     }
 
     document.getElementById('acctEmail').textContent = currentUser.email || '—';
-    const meta = currentUser.user_metadata || {};
+    const meta = currentUser.userMetadata || {};
     document.getElementById('acctName').textContent =
       currentUser.name || meta.full_name || [meta.firstName, meta.lastName].filter(Boolean).join(' ') || '—';
 
@@ -639,7 +639,7 @@
     const profileError = document.getElementById('profileError');
 
     function enterEditMode() {
-      const m = currentUser.user_metadata || {};
+      const m = currentUser.userMetadata || {};
       document.getElementById('editPhone').value = m.phone || '';
       document.getElementById('editAddress1').value = m.address1 || '';
       document.getElementById('editAddress2').value = m.address2 || '';
@@ -684,10 +684,10 @@
       };
 
       try {
-        const existingMeta = currentUser.user_metadata || {};
+        const existingMeta = currentUser.userMetadata || {};
         await updateUser({ data: { ...existingMeta, ...updated } });
-        currentUser.user_metadata = { ...existingMeta, ...updated };
-        populateProfileView(currentUser.user_metadata);
+        currentUser.userMetadata = { ...existingMeta, ...updated };
+        populateProfileView(currentUser.userMetadata);
         exitEditMode();
         profileSuccess.textContent = 'Contact and shipping info updated.';
         profileSuccess.classList.add('show');
