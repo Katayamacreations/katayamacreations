@@ -130,6 +130,9 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
+    .checkout-hint { margin: 12px 0 0; color: #f0b8a8; font-size: 14px; line-height: 1.5; }
+    #orderSection [aria-invalid="true"] { border-color: #e6735c; box-shadow: 0 0 0 2px rgba(230, 115, 92, 0.35); }
+    .paypal-loading { margin: 0; text-align: center; color: #b8b3c8; font-size: 14px; }
     .actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
     .cart-list {
       list-style: none;
@@ -363,13 +366,15 @@
       position: fixed;
       inset: 0;
       background: rgba(10, 5, 20, 0.8);
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       padding: 20px;
+      overflow-y: auto;
       z-index: 100;
     }
     .modal-backdrop.show { display: flex; }
     .modal {
+      margin: auto;
       max-width: 460px;
       width: 100%;
       background: linear-gradient(160deg, #2d1b46 0%, #1e1232 100%);
@@ -716,6 +721,7 @@
       <div class="actions">
         <button class="button" type="submit" id="placeOrder" disabled>Review &amp; pay</button>
       </div>
+      <p class="checkout-hint" id="placeOrderHint" role="alert" hidden></p>
     </form>
   </div>
 </section>
@@ -760,6 +766,7 @@
     getUser,
     logout,
     handleAuthCallback,
+    refreshSession,
     AuthError,
     MissingIdentityError,
   } from 'https://esm.sh/@netlify/identity@1.0.0?bundle'
@@ -954,7 +961,7 @@
     });
 
     // Prefill from stored profile
-    const meta = currentUser.user_metadata || {};
+    const meta = currentUser.userMetadata || {};
     const fullName = currentUser.name || meta.full_name || [meta.firstName, meta.lastName].filter(Boolean).join(' ').trim();
     document.getElementById('customerName').value = fullName;
     document.getElementById('emailField').value = currentUser.email || '';
@@ -1005,7 +1012,7 @@
 
   // Autofill shipping fields from profile
   if (currentUser) {
-    const meta = currentUser.user_metadata || {};
+    const meta = currentUser.userMetadata || {};
     if (meta.address1) document.getElementById('address1').value = meta.address1;
     if (meta.address2) document.getElementById('address2').value = meta.address2;
     if (meta.city) document.getElementById('city').value = meta.city;
@@ -1022,6 +1029,8 @@
   let tipAmount = 0;
   let appliedCoupon = null; // { code, amount }
   let cartSyncTimer = null;
+  let checkoutBusy = false; // true while a press of "Review & pay" is being processed
+  let checkoutAttempted = false;
   try {
     const raw = sessionStorage.getItem(CART_KEY);
     if (raw) cart = JSON.parse(raw);
@@ -1273,14 +1282,37 @@
       tipRow.style.display = 'none';
     }
 
-    const placeBtn = document.getElementById('placeOrder');
-    const addr1 = document.getElementById('address1').value.trim();
-    const cityVal = document.getElementById('city').value.trim();
-    const billingSame = document.getElementById('billingSame').checked;
-    const billingOk = billingSame ||
-      (document.getElementById('billingAddress1').value.trim() &&
-       document.getElementById('billingCity').value.trim());
-    placeBtn.disabled = cart.length === 0 || ship.cost === null || !addr1 || !cityVal || !billingOk;
+    document.getElementById('placeOrder').disabled = checkoutBusy;
+    updateCheckoutHint();
+  }
+
+  // What still has to be filled in before payment, in page order.
+  function missingForCheckout() {
+    const missing = [];
+    const need = (id, label) => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) missing.push({ el, label });
+    };
+    if (cart.length === 0) missing.push({ el: bundleSel, label: 'an item in your cart' });
+    need('address1', 'your street address');
+    need('city', 'your city');
+    if (computeShipping(0).cost === null) missing.push({ el: stateSel, label: 'your state' });
+    if (!document.getElementById('billingSame').checked) {
+      need('billingAddress1', 'your billing street address');
+      need('billingCity', 'your billing city');
+    }
+    return missing;
+  }
+
+  // Stays hidden until the customer presses the button, then updates as they fill things in.
+  function updateCheckoutHint() {
+    const hint = document.getElementById('placeOrderHint');
+    const missing = checkoutAttempted ? missingForCheckout() : [];
+    document.querySelectorAll('#orderSection [aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+    missing.forEach(m => m.el.setAttribute('aria-invalid', 'true'));
+    hint.hidden = missing.length === 0;
+    const text = missing.length ? `Before you can pay, please add: ${missing.map(m => m.label).join(', ')}.` : '';
+    if (hint.textContent !== text) hint.textContent = text;
   }
 
   document.getElementById('addToCart').addEventListener('click', addToCart);
@@ -1422,6 +1454,8 @@
   }
 
   async function getAuthToken() {
+    const refreshed = await refreshSession().catch(() => null);
+    if (refreshed) return refreshed;
     const match = document.cookie.match(/(?:^|; )nf_jwt=([^;]+)/);
     return match ? decodeURIComponent(match[1]) : null;
   }
@@ -1446,6 +1480,33 @@
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (checkoutBusy) return;
+    checkoutAttempted = true;
+    const missing = missingForCheckout();
+    if (missing.length > 0) {
+      updateCheckoutHint();
+      missing[0].el.focus({ preventScroll: true });
+      missing[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    const placeBtn = document.getElementById('placeOrder');
+    checkoutBusy = true;
+    placeBtn.disabled = true;
+    placeBtn.textContent = 'One moment…';
+    try {
+      await startCheckout();
+    } catch (err) {
+      console.error('Checkout failed to open:', err);
+      alert('Something went wrong opening checkout. Please try again.');
+    } finally {
+      checkoutBusy = false;
+      placeBtn.disabled = false;
+      placeBtn.textContent = 'Review & pay';
+    }
+  });
+
+  async function startCheckout() {
     const subtotal = cart.reduce((sum, it) => sum + it.price * it.qty, 0);
     const ship = computeShipping(subtotal);
     if (cart.length === 0 || ship.cost === null) return;
@@ -1530,60 +1591,79 @@
     document.getElementById('venmoLink').href =
       `https://venmo.com/u/MeganKatayama1?txn=pay&note=${note}&amount=${total.toFixed(2)}`;
 
-    document.getElementById('paypal-button-container').innerHTML = '';
-    const sdkLoaded = await paypalReady;
-    if (sdkLoaded && typeof paypal !== 'undefined') {
-      paypal.Buttons({
-      createOrder: async () => {
-        const res = await fetch('/.netlify/functions/create-paypal-order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify({ total: total.toFixed(2) }),
-        });
-        const data = await res.json();
-        return data.id;
-      },
-      onApprove: async (data) => {
-        const placeBtn = document.getElementById('placeOrder');
-        placeBtn.disabled = true;
-        try {
-          const captureRes = await fetch('/.netlify/functions/capture-paypal-order', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify({ orderID: data.orderID }),
-          });
-          if (!captureRes.ok) throw new Error('PayPal capture failed');
-
-          const orderRes = await fetch('/.netlify/functions/place-order', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify({ ...pendingOrderPayload, paymentMethod: 'paypal', paymentStatus: 'paid' }),
-          });
-          if (!orderRes.ok) throw new Error('Order placement failed');
-
-          const burstFrom = document.getElementById('paypal-button-container').getBoundingClientRect();
-          modal.classList.remove('show');
-          if (window.presentBurst) window.presentBurst(burstFrom);
-          showSuccess(true);
-          cart = []; saveCart(); clearCoupon();
-        } catch (err) {
-          console.error(err);
-          alert('Payment went through but order confirmation failed. Please email ogmegbeast@gmail.com with your PayPal receipt.');
-          placeBtn.disabled = false;
-        }
-      },
-      onError: (err) => {
-        console.error('PayPal error:', err);
-        alert('PayPal encountered an error. You can still pay via Venmo below.');
-      }
-    }).render('#paypal-button-container');
-    } else {
-      document.getElementById('paypal-button-container').style.display = 'none';
-      document.getElementById('paypal-divider').style.display = 'none';
-    }
-
+    // Open the payment window first so a slow or blocked PayPal never hides the Venmo option.
     modal.classList.add('show');
-  });
+    modal.scrollTop = 0;
+    showPayPalButtons(token, total);
+  }
+
+  let paypalAttempt = 0;
+
+  async function showPayPalButtons(token, total) {
+    const attempt = ++paypalAttempt;
+    const container = document.getElementById('paypal-button-container');
+    const divider = document.getElementById('paypal-divider');
+    container.innerHTML = '<p class="paypal-loading">Loading PayPal and card options…</p>';
+    container.style.display = '';
+    divider.style.display = '';
+    try {
+      const timeout = new Promise((resolve) => setTimeout(() => resolve(false), 10000));
+      const sdkLoaded = await Promise.race([paypalReady, timeout]);
+      if (attempt !== paypalAttempt) return; // checkout was reopened with a newer total
+      if (!sdkLoaded || typeof paypal === 'undefined') throw new Error('PayPal did not load');
+      container.innerHTML = '';
+      await paypal.Buttons({
+        createOrder: async () => {
+          const res = await fetch('/.netlify/functions/create-paypal-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ total: total.toFixed(2) }),
+          });
+          const data = await res.json();
+          return data.id;
+        },
+        onApprove: async (data) => {
+          const placeBtn = document.getElementById('placeOrder');
+          placeBtn.disabled = true;
+          try {
+            const captureRes = await fetch('/.netlify/functions/capture-paypal-order', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+              body: JSON.stringify({ orderID: data.orderID }),
+            });
+            if (!captureRes.ok) throw new Error('PayPal capture failed');
+
+            const orderRes = await fetch('/.netlify/functions/place-order', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+              body: JSON.stringify({ ...pendingOrderPayload, paymentMethod: 'paypal', paymentStatus: 'paid' }),
+            });
+            if (!orderRes.ok) throw new Error('Order placement failed');
+
+            const burstFrom = document.getElementById('paypal-button-container').getBoundingClientRect();
+            modal.classList.remove('show');
+            if (window.presentBurst) window.presentBurst(burstFrom);
+            showSuccess(true);
+            checkoutAttempted = false;
+            cart = []; saveCart(); clearCoupon();
+          } catch (err) {
+            console.error(err);
+            alert('Payment went through but order confirmation failed. Please email ogmegbeast@gmail.com with your PayPal receipt.');
+            placeBtn.disabled = false;
+          }
+        },
+        onError: (err) => {
+          console.error('PayPal error:', err);
+          alert('PayPal encountered an error. You can still pay via Venmo below.');
+        }
+      }).render('#paypal-button-container');
+    } catch (err) {
+      if (attempt !== paypalAttempt) return;
+      console.error('PayPal buttons unavailable:', err);
+      container.innerHTML = '<p class="paypal-loading">PayPal and card payment didn’t load. You can pay with Venmo below, or refresh the page to try again.</p>';
+      divider.style.display = 'none';
+    }
+  }
 
   document.getElementById('closeModal').addEventListener('click', () => {
     modal.classList.remove('show');
@@ -1657,6 +1737,7 @@
       document.getElementById('venmoConfirm').style.display = 'none';
       if (window.presentBurst) window.presentBurst(burstFrom);
       showSuccess(false);
+      checkoutAttempted = false;
       cart = []; saveCart(); clearCoupon();
     } catch (err) {
       console.error(err);
