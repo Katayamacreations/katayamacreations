@@ -132,6 +132,7 @@
     }
     .checkout-hint { margin: 12px 0 0; color: #f0b8a8; font-size: 14px; line-height: 1.5; }
     #orderSection [aria-invalid="true"] { border-color: #e6735c; box-shadow: 0 0 0 2px rgba(230, 115, 92, 0.35); }
+    .field-error { margin: 6px 0 0; color: #f0b8a8; font-size: 14px; font-weight: 600; line-height: 1.4; }
     .paypal-loading { margin: 0; text-align: center; color: #b8b3c8; font-size: 14px; }
     .actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
     .cart-list {
@@ -493,14 +494,14 @@
 <section class="book-date-section">
   <h2>Choose Your Book Date</h2>
   <div class="book-date-cards">
-    <a href="#orderSection" class="book-tile" aria-label="Order the $22 Kindle Blind Date Box">
-      <img src="/assets/kindle-blind-date.png" alt="$22 Kindle Blind Date Box — includes Kindle download code, 2 coasters, self-care goodies, tea or hot chocolate, stickers, pin, and a magnetic bookmark">
+    <a href="#orderSection" class="book-tile" data-bundle="kindle" aria-label="Order the $22 Kindle Blind Date Box">
+      <img src="/.netlify/images?url=/assets/kindle-blind-date.png&amp;w=1200" srcset="/.netlify/images?url=/assets/kindle-blind-date.png&amp;w=400 400w, /.netlify/images?url=/assets/kindle-blind-date.png&amp;w=800 800w, /.netlify/images?url=/assets/kindle-blind-date.png&amp;w=1200 1200w" sizes="(max-width: 600px) 92vw, 360px" width="1254" height="1254" loading="lazy" alt="$22 Kindle Blind Date Box — includes Kindle download code, 2 coasters, self-care goodies, tea or hot chocolate, stickers, pin, and a magnetic bookmark">
     </a>
-    <a href="#orderSection" class="book-tile" aria-label="Order the $25 Blind Date with a Book">
-      <img src="/assets/blind-date-book.png" alt="$25 Blind Date with a Book — includes self care items, pen/highlighter, tabs, stickers, a bookmark, and hot chocolate">
+    <a href="#orderSection" class="book-tile" data-bundle="original" aria-label="Order the $25 Blind Date with a Book">
+      <img src="/.netlify/images?url=/assets/blind-date-book.png&amp;w=1200" srcset="/.netlify/images?url=/assets/blind-date-book.png&amp;w=400 400w, /.netlify/images?url=/assets/blind-date-book.png&amp;w=800 800w, /.netlify/images?url=/assets/blind-date-book.png&amp;w=1200 1200w" sizes="(max-width: 600px) 92vw, 360px" width="1254" height="1254" loading="lazy" alt="$25 Blind Date with a Book — includes self care items, pen/highlighter, tabs, stickers, a bookmark, and hot chocolate">
     </a>
-    <a href="#orderSection" class="book-tile" aria-label="Order the $45 Blind Date with a Book Box — the ultimate bookish surprise">
-      <img src="/assets/blind-date-book-deluxe.png" alt="$45 Blind Date with a Book Box — the ultimate bookish surprise with double the goodies, tote, pencil bag, glass bookish cup, tea, and hot chocolate">
+    <a href="#orderSection" class="book-tile" data-bundle="ultimate" aria-label="Order the $45 Blind Date with a Book Box — the ultimate bookish surprise">
+      <img src="/.netlify/images?url=/assets/blind-date-book-deluxe.png&amp;w=1200" srcset="/.netlify/images?url=/assets/blind-date-book-deluxe.png&amp;w=400 400w, /.netlify/images?url=/assets/blind-date-book-deluxe.png&amp;w=800 800w, /.netlify/images?url=/assets/blind-date-book-deluxe.png&amp;w=1200 1200w" sizes="(max-width: 600px) 92vw, 360px" width="1254" height="1254" loading="lazy" alt="$45 Blind Date with a Book Box — the ultimate bookish surprise with double the goodies, tote, pencil bag, glass bookish cup, tea, and hot chocolate">
     </a>
   </div>
 </section>
@@ -698,11 +699,11 @@
         📬 A confirmation email is on its way. If you don't see it, check your spam or junk folder.
       </div>
     </div>
-    <form id="customOrderForm">
+    <form id="customOrderForm" novalidate>
       <div class="grid">
         <div>
           <label for="customerName">Customer name</label>
-          <input id="customerName" name="customerName" required placeholder="Jane Reader">
+          <input id="customerName" name="customerName" autocomplete="name" required placeholder="Jane Reader">
         </div>
         <div>
           <label for="emailField">Email</label>
@@ -714,7 +715,7 @@
         </div>
         <div class="full">
           <label for="goodreadsUrl">Goodreads profile link (optional)</label>
-          <input id="goodreadsUrl" name="goodreadsUrl" type="url" placeholder="https://www.goodreads.com/user/show/…">
+          <input id="goodreadsUrl" name="goodreadsUrl" type="text" inputmode="url" autocapitalize="none" placeholder="https://www.goodreads.com/user/show/…">
         </div>
       </div>
 
@@ -729,7 +730,7 @@
 <div class="modal-backdrop" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
   <div class="modal">
     <h2 id="payTitle">Pay to confirm your order</h2>
-    <p>Your order has been sent to Megan. Complete payment below to lock it in.</p>
+    <p>Choose how you’d like to pay. Your order goes to Megan once you’ve paid.</p>
     <div class="total-line" id="modalTotal">$0.00</div>
     <div id="paypal-button-container" style="margin: 16px 0;"></div>
     <p id="paypal-divider" style="text-align:center; color:#8b87a0; font-size:12px; margin: 8px 0;">— or pay manually —</p>
@@ -738,7 +739,7 @@
       <button class="button secondary" type="button" id="closeModal">Cancel</button>
     </div>
     <div id="venmoConfirm" style="display:none; text-align:center; margin-top:16px;">
-      <p style="font-size:14px; color:#d4d0e8; margin-bottom:12px;">Done paying on Venmo? Tap below to confirm your order.</p>
+      <p style="font-size:14px; color:#d4d0e8; margin-bottom:12px;">Done paying on Venmo? Tap below to send your order to Megan. Your order isn’t placed until you do.</p>
       <button class="button" type="button" id="venmoConfirmBtn">I've completed my Venmo payment</button>
     </div>
     <p style="font-size:12px; color:#8b87a0; margin-top:12px;">Include your name and "Blind Date Order" in any manual payment note.</p>
@@ -1010,16 +1011,20 @@
     billingStateSel.appendChild(o);
   });
 
+  // Saved addresses may hold "WA" or "washington" rather than the exact option value.
+  function matchState(value) {
+    const v = String(value || '').trim().toLowerCase();
+    const s = STATES.find(st => st.name.toLowerCase() === v || st.abbr.toLowerCase() === v);
+    return s ? s.name : '';
+  }
+
   // Autofill shipping fields from profile
   if (currentUser) {
     const meta = currentUser.userMetadata || {};
     if (meta.address1) document.getElementById('address1').value = meta.address1;
     if (meta.address2) document.getElementById('address2').value = meta.address2;
     if (meta.city) document.getElementById('city').value = meta.city;
-    if (meta.state) {
-      const stateOpt = Array.from(stateSel.options).find(o => o.value === meta.state);
-      if (stateOpt) stateSel.value = meta.state;
-    }
+    if (meta.state) stateSel.value = matchState(meta.state);
     if (meta.zip) document.getElementById('zip').value = meta.zip;
   }
 
@@ -1047,7 +1052,7 @@
   try {
     const pendingState = sessionStorage.getItem('kc_pending_state');
     if (pendingState) {
-      stateSel.value = pendingState;
+      stateSel.value = matchState(pendingState) || stateSel.value;
       sessionStorage.removeItem('kc_pending_state');
     }
   } catch (_) {}
@@ -1301,15 +1306,32 @@
       need('billingAddress1', 'your billing street address');
       need('billingCity', 'your billing city');
     }
+    need('customerName', 'your name');
     return missing;
   }
 
   // Stays hidden until the customer presses the button, then updates as they fill things in.
+  // Each missing field gets its own message, because the page scrolls to the first one and
+  // the summary beside the button ends up off screen.
   function updateCheckoutHint() {
     const hint = document.getElementById('placeOrderHint');
     const missing = checkoutAttempted ? missingForCheckout() : [];
-    document.querySelectorAll('#orderSection [aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
-    missing.forEach(m => m.el.setAttribute('aria-invalid', 'true'));
+    document.querySelectorAll('#orderSection [aria-invalid]').forEach(el => {
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+    });
+    document.querySelectorAll('#orderSection .field-error').forEach(el => el.remove());
+    missing.forEach(m => {
+      const note = document.createElement('p');
+      note.className = 'field-error';
+      note.id = `${m.el.id}-error`;
+      note.textContent = m.el === bundleSel
+        ? 'Your cart is empty. Pick a bundle here, then tap “Add to cart”.'
+        : `Please add ${m.label} to check out.`;
+      m.el.after(note);
+      m.el.setAttribute('aria-invalid', 'true');
+      m.el.setAttribute('aria-describedby', note.id);
+    });
     hint.hidden = missing.length === 0;
     const text = missing.length ? `Before you can pay, please add: ${missing.map(m => m.label).join(', ')}.` : '';
     if (hint.textContent !== text) hint.textContent = text;
@@ -1333,6 +1355,20 @@
   document.getElementById('shipMethod').addEventListener('change', render);
   document.getElementById('address1').addEventListener('input', render);
   document.getElementById('city').addEventListener('input', render);
+  document.getElementById('customerName').addEventListener('input', updateCheckoutHint);
+  // Tapping a product picture picks that bundle (or leads to sign-in when signed out).
+  document.querySelectorAll('.book-tile[data-bundle]').forEach(tile => {
+    tile.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!currentUser) {
+        gateCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const opt = Array.from(bundleSel.options).find(o => o.value === tile.dataset.bundle && !o.disabled);
+      if (opt) bundleSel.value = opt.value;
+      bundleSel.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
 
   const billingSameToggle = document.getElementById('billingSame');
   const billingFields = document.getElementById('billingFields');
@@ -1448,7 +1484,7 @@
     if (msg) {
       msg.textContent = paid
         ? 'Thanks! Your payment went through and your custom order is locked in.'
-        : 'Thanks! Your custom order was sent. A payment prompt is on screen — please complete payment to lock in your order.';
+        : 'Thanks! Your custom order was sent to Megan. It’s locked in as soon as your Venmo payment arrives.';
     }
     success.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -1460,20 +1496,23 @@
     return match ? decodeURIComponent(match[1]) : null;
   }
 
-  // Check the fresh, server-side verification state. Defaults to "not verified" on any
-  // error so a failed check never lets an unconfirmed order through (the server enforces
-  // this too).
-  async function isVerified(token) {
-    if (!token) return false;
-    try {
-      const res = await fetch('/.netlify/functions/verification-status', {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-      if (!res.ok) return false;
-      return !!(await res.json()).verified;
-    } catch (_) {
-      return false;
-    }
+  // Check the fresh, server-side verification state. Throws when the check itself fails, so a
+  // network blip isn't mistaken for an unconfirmed email (the server enforces this too).
+  async function checkVerified(token) {
+    const res = await fetch('/.netlify/functions/verification-status', {
+      headers: { 'Authorization': `Bearer ${token}` },
+    });
+    if (res.status === 401) return 'signed-out';
+    if (!res.ok) throw new Error(`Verification check failed (${res.status})`);
+    return (await res.json()).verified ? 'verified' : 'unverified';
+  }
+
+  async function sendToLogin() {
+    alert('Your session expired. Please log in again — your cart will still be here.');
+    // Clear the stale session, otherwise the login page sees it and bounces straight back.
+    try { await logout(); } catch (_) {}
+    document.cookie = 'nf_jwt=; path=/; max-age=0';
+    window.location.href = '/signup.html?mode=login&next=/dashboard.html';
   }
 
   let pendingOrderPayload = null;
@@ -1482,6 +1521,8 @@
     e.preventDefault();
     if (checkoutBusy) return;
     checkoutAttempted = true;
+    // A bundle picked but never added is clearly what they want to buy.
+    if (cart.length === 0 && bundleSel.value) addToCart();
     const missing = missingForCheckout();
     if (missing.length > 0) {
       updateCheckoutHint();
@@ -1518,12 +1559,16 @@
     const token = await getAuthToken();
 
     if (!token) {
-      alert('Your session expired. Please log in again.');
-      window.location.href = '/signup.html?mode=login&next=/dashboard.html';
+      await sendToLogin();
       return;
     }
 
-    if (!(await isVerified(token))) {
+    const verification = await checkVerified(token);
+    if (verification === 'signed-out') {
+      await sendToLogin();
+      return;
+    }
+    if (verification !== 'verified') {
       document.getElementById('confirmEmailAddr').textContent = currentUser?.email || 'your inbox';
       document.getElementById('confirmEmailModal').classList.add('show');
       return;
@@ -1553,7 +1598,8 @@
     pendingOrderPayload = {
       customerName,
       orderNotes,
-      cart,
+      goodreadsUrl: document.getElementById('goodreadsUrl').value.trim(),
+      cart: cart.map(item => ({ ...item })),
       subtotal: subtotal.toFixed(2),
       shippingCost: ship.cost.toFixed(2),
       shippingMethod: ship.local
@@ -1586,15 +1632,44 @@
       pendingOrderPayload.billingZip = document.getElementById('billingZip').value.trim();
     }
 
+    openPayModal(token);
+  }
+
+  // Paying with Venmo sends phone customers to another app, and the browser may reload this
+  // page before they return. Keep the order so they can still confirm it.
+  const VENMO_PENDING_KEY = 'kc_venmo_pending';
+  function saveVenmoPending() {
+    try { sessionStorage.setItem(VENMO_PENDING_KEY, JSON.stringify({ userId: currentUser.id, order: pendingOrderPayload })); } catch (_) {}
+  }
+  function clearVenmoPending() {
+    try { sessionStorage.removeItem(VENMO_PENDING_KEY); } catch (_) {}
+  }
+
+  function openPayModal(token) {
+    const total = Number(pendingOrderPayload.total);
     document.getElementById('modalTotal').textContent = fmt(total);
     const note = encodeURIComponent(`Blind Date Order ${fmt(total)}`);
-    document.getElementById('venmoLink').href =
-      `https://venmo.com/u/MeganKatayama1?txn=pay&note=${note}&amount=${total.toFixed(2)}`;
+    document.getElementById('venmoLink').href = `${VENMO_URL}?txn=pay&note=${note}&amount=${total.toFixed(2)}`;
 
     // Open the payment window first so a slow or blocked PayPal never hides the Venmo option.
     modal.classList.add('show');
     modal.scrollTop = 0;
     showPayPalButtons(token, total);
+  }
+
+  function closePayModal() {
+    modal.classList.remove('show');
+    document.getElementById('venmoConfirm').style.display = 'none';
+    clearVenmoPending();
+  }
+
+  function finishOrder(paid) {
+    closePayModal();
+    showSuccess(paid);
+    checkoutAttempted = false;
+    cart = [];
+    saveCart();
+    clearCoupon();
   }
 
   let paypalAttempt = 0;
@@ -1619,42 +1694,40 @@
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ total: total.toFixed(2) }),
           });
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.id) throw new Error('PayPal order could not be created');
           return data.id;
         },
-        onApprove: async (data) => {
-          const placeBtn = document.getElementById('placeOrder');
-          placeBtn.disabled = true;
-          try {
-            const captureRes = await fetch('/.netlify/functions/capture-paypal-order', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-              body: JSON.stringify({ orderID: data.orderID }),
-            });
-            if (!captureRes.ok) throw new Error('PayPal capture failed');
+        onApprove: async (data, actions) => {
+          const captureRes = await fetch('/.netlify/functions/capture-paypal-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ orderID: data.orderID }),
+          });
+          const capture = await captureRes.json().catch(() => ({}));
+          // A declined card isn't charged; PayPal lets the customer pick another one.
+          if ((capture.details || []).some(d => d.issue === 'INSTRUMENT_DECLINED')) return actions.restart();
+          if (!captureRes.ok) throw new Error('PayPal capture failed');
 
+          try {
+            // Approving in PayPal can take a while, so don't rely on the token from checkout.
+            const freshToken = (await getAuthToken()) || token;
             const orderRes = await fetch('/.netlify/functions/place-order', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${freshToken}` },
               body: JSON.stringify({ ...pendingOrderPayload, paymentMethod: 'paypal', paymentStatus: 'paid' }),
             });
-            if (!orderRes.ok) throw new Error('Order placement failed');
-
-            const burstFrom = document.getElementById('paypal-button-container').getBoundingClientRect();
-            modal.classList.remove('show');
-            if (window.presentBurst) window.presentBurst(burstFrom);
-            showSuccess(true);
-            checkoutAttempted = false;
-            cart = []; saveCart(); clearCoupon();
+            if (!orderRes.ok) throw new Error(await orderRes.text());
           } catch (err) {
             console.error(err);
-            alert('Payment went through but order confirmation failed. Please email ogmegbeast@gmail.com with your PayPal receipt.');
-            placeBtn.disabled = false;
+            alert('Payment went through but order confirmation failed. Please don’t pay again — email ogmegbeast@gmail.com with your PayPal receipt.');
+            return;
           }
+          finishOrder(true);
         },
         onError: (err) => {
           console.error('PayPal error:', err);
-          alert('PayPal encountered an error. You can still pay via Venmo below.');
+          alert('PayPal ran into a problem and we couldn’t confirm your payment. If PayPal shows a charge, email ogmegbeast@gmail.com. Otherwise you can try again or pay with Venmo.');
         }
       }).render('#paypal-button-container');
     } catch (err) {
@@ -1665,10 +1738,7 @@
     }
   }
 
-  document.getElementById('closeModal').addEventListener('click', () => {
-    modal.classList.remove('show');
-    document.getElementById('venmoConfirm').style.display = 'none';
-  });
+  document.getElementById('closeModal').addEventListener('click', closePayModal);
 
   const confirmEmailModal = document.getElementById('confirmEmailModal');
   document.getElementById('confirmEmailClose').addEventListener('click', () => {
@@ -1709,14 +1779,12 @@
   });
 
   modal.addEventListener('click', (e) => {
-    if (e.target === modal) {
-      modal.classList.remove('show');
-      document.getElementById('venmoConfirm').style.display = 'none';
-    }
+    if (e.target === modal) closePayModal();
   });
 
   document.getElementById('venmoLink').addEventListener('click', () => {
     document.getElementById('venmoConfirm').style.display = 'block';
+    saveVenmoPending();
   });
 
   document.getElementById('venmoConfirmBtn').addEventListener('click', async () => {
@@ -1731,14 +1799,8 @@
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ ...pendingOrderPayload, paymentMethod: 'venmo', paymentStatus: 'pending' }),
       });
-      if (!orderRes.ok) throw new Error('Order placement failed');
-      const burstFrom = btn.getBoundingClientRect();
-      modal.classList.remove('show');
-      document.getElementById('venmoConfirm').style.display = 'none';
-      if (window.presentBurst) window.presentBurst(burstFrom);
-      showSuccess(false);
-      checkoutAttempted = false;
-      cart = []; saveCart(); clearCoupon();
+      if (!orderRes.ok) throw new Error(await orderRes.text());
+      finishOrder(false);
     } catch (err) {
       console.error(err);
       alert('Could not save your order. Please email ogmegbeast@gmail.com with your Venmo receipt.');
@@ -1765,6 +1827,17 @@
   }
 
   render();
+
+  // Back from the Venmo app after a page reload: reopen the payment window to confirm.
+  if (currentUser) {
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(VENMO_PENDING_KEY)); } catch (_) {}
+    if (saved && saved.order && saved.userId === currentUser.id) {
+      pendingOrderPayload = saved.order;
+      openPayModal(await getAuthToken());
+      document.getElementById('venmoConfirm').style.display = 'block';
+    }
+  }
 </script>
 
 <script>
@@ -1776,7 +1849,6 @@ document.getElementById('menuToggle').addEventListener('click', function() {
 });
 </script>
 <script src="/assets/holiday.js"></script>
-<script src="/assets/present-burst.js"></script>
 <script src="/assets/welcome-coupon.js"></script>
 <script src="/assets/new-order-notification.js"></script>
 <script src="/assets/notification-bell.js"></script>

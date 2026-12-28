@@ -31,10 +31,67 @@ table {
 }
 
 @media (max-width: 768px) {
-  /* Let the signed-in header info wrap instead of forcing the page wider
-     with a long email address. */
-  .who { white-space: normal; }
-  .auth-buttons { flex-wrap: wrap; }
+  /* Compact one-row header: menu, bell, email (shortened if long), sign out. */
+  header { gap: 0 10px !important; }
+  .menu-toggle { min-width: 44px; min-height: 44px; }
+  nav a { padding: 13px 4px !important; }
+  .auth-buttons a { padding: 11px 12px; }
+  .who:not([style*="none"]) {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1 1 0;
+    min-width: 0;
+    margin-left: 0;
+    font-size: 0; /* hides the "Signed in as" label; the email and button set their own size */
+  }
+  .who a { min-width: 0; padding: 12px 0; }
+  .who strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .who .signout { flex-shrink: 0; min-height: 44px; margin-left: 10px; }
+
+  /* Notifications open across the screen instead of running off its left edge. */
+  #notifBellWrap, #userNotifBellWrap { margin-left: 0 !important; }
+  #notifBellBtn, #userNotifBellBtn { min-width: 44px; min-height: 44px; }
+  #notifBellWrap > div, #userNotifBellWrap > div {
+    position: fixed !important;
+    top: 72px !important;
+    left: 12px;
+    right: 12px !important;
+    width: auto !important;
+    max-height: 70vh !important;
+  }
+
+  /* iPhones zoom the page whenever a field with text under 16px is tapped. */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+
+  /* Comfortable tap targets. */
+  .button, .tip-btn, .coupon-btn, .order-btn, .cart-item .remove, .kc-copy, #editProfileBtn { min-height: 44px; }
+  .qty { gap: 10px; }
+  .qty button { width: 44px; height: 44px; font-size: 18px; }
+  .billing-toggle { min-height: 44px; }
+  .billing-toggle input { width: 22px; height: 22px; flex-shrink: 0; }
+  .kc-coupon .kc-close { min-width: 44px; min-height: 44px; top: 2px; right: 2px; }
+
+  /* Tighter spacing so there is less scrolling to reach the order form. */
+  h1 { font-size: 32px; overflow-wrap: break-word; }
+  .hero { padding: 28px 16px 12px; }
+  .section { padding-left: 14px; padding-right: 14px; }
+  .card { padding: 20px 16px; }
+  .banner { height: 40vh; }
+  .value { min-width: 0; overflow-wrap: anywhere; }
+
+  /* Checkout */
+  .modal-backdrop { padding: 12px; }
+  .modal { padding: 22px 16px; }
+  #placeOrder, #addToCart, #venmoLink, #venmoConfirmBtn { width: 100%; box-sizing: border-box; text-align: center; font-size: 16px; }
+  .cart-item { grid-template-columns: 1fr auto; }
+  .cart-item .remove { grid-column: 2; }
 
   /* Wide data tables (e.g. the FAQ shipping rate table) scroll within their
      own container rather than stretching the whole page sideways. */
