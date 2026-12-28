@@ -229,7 +229,7 @@
 </header>
 
 <div class="banner">
-  <img src="/assets/katayama-banner-new.png" alt="Katayama Creations banner — fantasy scene with open book, dragons, castles, and a starry purple sky">
+  <img src="/.netlify/images?url=/assets/katayama-banner-new.png&amp;w=2172" srcset="/.netlify/images?url=/assets/katayama-banner-new.png&amp;w=1200 1200w, /.netlify/images?url=/assets/katayama-banner-new.png&amp;w=1800 1800w, /.netlify/images?url=/assets/katayama-banner-new.png&amp;w=2172 2172w" sizes="(max-width: 768px) 1200px, 100vw" width="2172" height="724" fetchpriority="high" alt="Katayama Creations banner — fantasy scene with open book, dragons, castles, and a starry purple sky">
 </div>
 
 <section class="hero">
@@ -246,13 +246,13 @@
   <h2>Choose Your Book Date</h2>
   <div class="cards" id="shopCards">
     <a href="/dashboard.html" class="book-tile" aria-label="Order the $22 Kindle Blind Date Box">
-      <img src="/assets/kindle-blind-date.png" alt="$22 Kindle Blind Date Box — includes Kindle download code, 2 coasters, self-care goodies, tea or hot chocolate, stickers, pin, and a magnetic bookmark">
+      <img src="/.netlify/images?url=/assets/kindle-blind-date.png&amp;w=1200" srcset="/.netlify/images?url=/assets/kindle-blind-date.png&amp;w=400 400w, /.netlify/images?url=/assets/kindle-blind-date.png&amp;w=800 800w, /.netlify/images?url=/assets/kindle-blind-date.png&amp;w=1200 1200w" sizes="(max-width: 600px) 92vw, 360px" width="1254" height="1254" loading="lazy" alt="$22 Kindle Blind Date Box — includes Kindle download code, 2 coasters, self-care goodies, tea or hot chocolate, stickers, pin, and a magnetic bookmark">
     </a>
     <a href="/dashboard.html" class="book-tile" aria-label="Order the $25 Blind Date with a Book">
-      <img src="/assets/blind-date-book.png" alt="$25 Blind Date with a Book — includes self care items, pen/highlighter, tabs, stickers, a bookmark, and hot chocolate">
+      <img src="/.netlify/images?url=/assets/blind-date-book.png&amp;w=1200" srcset="/.netlify/images?url=/assets/blind-date-book.png&amp;w=400 400w, /.netlify/images?url=/assets/blind-date-book.png&amp;w=800 800w, /.netlify/images?url=/assets/blind-date-book.png&amp;w=1200 1200w" sizes="(max-width: 600px) 92vw, 360px" width="1254" height="1254" loading="lazy" alt="$25 Blind Date with a Book — includes self care items, pen/highlighter, tabs, stickers, a bookmark, and hot chocolate">
     </a>
     <a href="/dashboard.html" class="book-tile" aria-label="Order the $45 Blind Date with a Book Box — the ultimate bookish surprise">
-      <img src="/assets/blind-date-book-deluxe.png" alt="$45 Blind Date with a Book Box — the ultimate bookish surprise with double the goodies, tote, pencil bag, glass bookish cup, tea, and hot chocolate">
+      <img src="/.netlify/images?url=/assets/blind-date-book-deluxe.png&amp;w=1200" srcset="/.netlify/images?url=/assets/blind-date-book-deluxe.png&amp;w=400 400w, /.netlify/images?url=/assets/blind-date-book-deluxe.png&amp;w=800 800w, /.netlify/images?url=/assets/blind-date-book-deluxe.png&amp;w=1200 1200w" sizes="(max-width: 600px) 92vw, 360px" width="1254" height="1254" loading="lazy" alt="$45 Blind Date with a Book Box — the ultimate bookish surprise with double the goodies, tote, pencil bag, glass bookish cup, tea, and hot chocolate">
     </a>
   </div>
 </section>
@@ -326,6 +326,10 @@
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+    // Uploaded photos can be several MB, so serve a resized copy.
+    function photoUrl(id, width) {
+      return `/.netlify/images?url=${encodeURIComponent(`/.netlify/functions/serve-photo?id=${encodeURIComponent(id)}`)}&w=${width}`;
+    }
     fetch('/.netlify/functions/get-site-content')
       .then(r => r.ok ? r.json() : null)
       .then(data => {
@@ -337,8 +341,8 @@
           const statusColors = { 'pre-order': '#f0d8a8', 'out-of-stock': '#f0b8a8', 'shop-break': '#c0bcd0' };
           cards.innerHTML = products.map(p => {
             const cover = p.imageId
-              ? `/.netlify/functions/serve-photo?id=${encodeURIComponent(p.imageId)}`
-              : '/assets/blind-date-book.png';
+              ? photoUrl(p.imageId, 800)
+              : '/.netlify/images?url=/assets/blind-date-book.png&w=800';
             const desc = p.description ? `<div style="padding:14px; color:#c0bcd0; font-size:14px;">${escapeHtml(p.description)}</div>` : '';
             const ss = p.stockStatus || 'available';
             const isOrderable = ss === 'available' || ss === 'pre-order';
@@ -358,9 +362,9 @@
           const gallery = document.getElementById('gallery');
           const cards = document.getElementById('galleryCards');
           cards.innerHTML = photos.map(ph => {
-            const url = `/.netlify/functions/serve-photo?id=${encodeURIComponent(ph.id)}`;
+            const url = photoUrl(ph.id, 480);
             const cap = ph.caption ? `<div style="padding:10px; font-size:13px; color:#c0bcd0; text-align:center;">${escapeHtml(ph.caption)}</div>` : '';
-            return `<div class="book-tile"><img src="${url}" alt="${escapeHtml(ph.caption || ph.name || '')}">${cap}</div>`;
+            return `<div class="book-tile"><img loading="lazy" src="${url}" alt="${escapeHtml(ph.caption || ph.name || '')}">${cap}</div>`;
           }).join('');
           gallery.style.display = '';
         }
