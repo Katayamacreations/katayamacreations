@@ -8,9 +8,9 @@ export interface Coupon {
 
 // Active discount codes. Codes are matched case-insensitively.
 // Each code can be used once per customer account (cancelled orders don't count).
-export const COUPONS: Record<string, Coupon> = {
-  WELCOME5: { code: 'WELCOME5', amount: 5, description: '$5 off your order' },
-}
+// There are no active codes right now. To add one, follow this format:
+//   SAVE5: { code: 'SAVE5', amount: 5, description: '$5 off your order' },
+export const COUPONS: Record<string, Coupon> = {}
 
 export function normalizeCode(code: unknown): string {
   return typeof code === 'string' ? code.trim().toUpperCase() : ''
