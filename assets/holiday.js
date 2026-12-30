@@ -37,7 +37,28 @@
   if (path !== '/') return;
 
   hangBunting();
+  startCountdown();
   if (!reduce) launchFireworks();
+
+  // ---------- Plain-text countdown to midnight in the visitor's own time zone ----------
+  function startCountdown() {
+    var el = document.getElementById('newYearCountdown');
+    if (!el) return;
+    var midnight = new Date(2027, 0, 1).getTime();
+    function unit(n, name) { return n + '\u00a0' + name + (n === 1 ? '' : 's'); }
+    function tick() {
+      var left = midnight - Date.now();
+      if (left <= 0) { el.textContent = 'Happy New Year 2027!'; return; }
+      var s = Math.ceil(left / 1000);
+      var days = Math.floor(s / 86400);
+      el.textContent = (days ? unit(days, 'day') + ' ' : '') +
+        unit(Math.floor(s / 3600) % 24, 'hour') + ' ' +
+        unit(Math.floor(s / 60) % 60, 'minute') + ' ' +
+        unit(s % 60, 'second') + ' until 2027';
+      setTimeout(tick, left % 1000 || 1000); // wake as the next second turns over
+    }
+    tick();
+  }
 
   // ---------- Bunting: one swag of lettered flags per word ----------
   function hangBunting() {

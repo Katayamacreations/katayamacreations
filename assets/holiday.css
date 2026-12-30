@@ -64,8 +64,39 @@ footer { border-top-color: rgba(233, 196, 106, 0.35) !important; }
   pointer-events: none;
 }
 
+/* ---------- New Year countdown under the banner (home page only) ---------- */
+.countdown {
+  /* Gold ribbon with notched ends; ::before lays the plum centre on top, leaving a gold edge */
+  --notch: 22px;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: min(780px, 100% - 24px); /* fixed width so the ribbon doesn't shift as the digits change */
+  margin: 28px auto 0;
+  padding: 18px 44px;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #f9e6a8;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, #fbeeb8, #e9c46a 45%, #b98a2c);
+}
+.countdown, .countdown::before {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--notch)) 50%, 100% 100%, 0 100%, var(--notch) 50%);
+}
+.countdown::before {
+  content: '';
+  position: absolute;
+  inset: 3px 6px;
+  z-index: -1;
+  background: linear-gradient(180deg, #5b3692, #33195c);
+}
+
 @media (max-width: 768px) {
   .bunting { margin-bottom: -40px; }
+  .countdown { --notch: 14px; margin-top: 18px; padding: 14px 28px; font-size: 17px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
