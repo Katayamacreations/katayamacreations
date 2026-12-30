@@ -659,7 +659,7 @@
     <div class="coupon-section">
       <label for="couponInput">Discount code</label>
       <div class="coupon-row">
-        <input id="couponInput" type="text" placeholder="Enter code (e.g. WELCOME5)" autocomplete="off" maxlength="40">
+        <input id="couponInput" type="text" placeholder="Enter code" autocomplete="off" maxlength="40">
         <button type="button" class="coupon-btn" id="couponApply">Apply</button>
       </div>
       <div class="coupon-msg" id="couponMsg"></div>
@@ -1451,9 +1451,11 @@
     if (e.key === 'Enter') { e.preventDefault(); applyCoupon(couponInput.value); }
   });
 
-  // Pre-fill a code saved from the welcome popup or a ?code= link.
+  // Pre-fill a code saved from an earlier visit or a ?code= link.
   (function prefillCoupon() {
     let saved = '';
+    // Forget the retired welcome code that browsers may still have saved.
+    try { if (localStorage.getItem('kc_coupon_code') === 'WELCOME5') localStorage.removeItem('kc_coupon_code'); } catch (_) {}
     try { saved = new URLSearchParams(location.search).get('code') || localStorage.getItem('kc_coupon_code') || ''; } catch (_) {}
     if (saved) {
       couponInput.value = saved.toUpperCase();
@@ -1849,7 +1851,6 @@ document.getElementById('menuToggle').addEventListener('click', function() {
 });
 </script>
 <script src="/assets/holiday.js"></script>
-<script src="/assets/welcome-coupon.js"></script>
 <script src="/assets/new-order-notification.js"></script>
 <script src="/assets/notification-bell.js"></script>
 </body>
