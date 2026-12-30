@@ -1,60 +1,74 @@
-/* ---------- Falling snow (all pages) ---------- */
-.snow-layer {
+/* Seasonal theme: New Year 2027 */
+
+/* ---------- Falling confetti (all pages) ---------- */
+.confetti-layer {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 9998;
   overflow: hidden;
 }
-.snowflake {
+.confetti {
   position: absolute;
   top: -5vh;
-  color: #fff;
-  user-select: none;
-  line-height: 1;
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
-  will-change: transform;
-  animation-name: snowFall, snowSway;
-  animation-timing-function: linear, ease-in-out;
-  animation-iteration-count: infinite, infinite;
-  animation-direction: normal, alternate;
+  animation: confettiFall linear infinite;
 }
-@keyframes snowFall {
-  0%   { transform: translateY(0); }
-  100% { transform: translateY(110vh); }
+.confetti i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  animation: confettiTumble ease-in-out infinite alternate;
 }
-@keyframes snowSway {
-  0%   { margin-left: 0; }
-  100% { margin-left: 40px; }
+.confetti.dot i { border-radius: 50%; }
+.confetti.star i {
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+@keyframes confettiFall {
+  to { transform: translateY(112vh); }
+}
+@keyframes confettiTumble {
+  from { transform: translateX(0) rotate3d(1, 0.4, 0.2, 0deg); }
+  to   { transform: translateX(36px) rotate3d(1, 0.4, 0.2, 320deg); }
 }
 
-/* ---------- Christmas garland (home page only) ---------- */
-.garland {
+/* ---------- Gold accents (all pages) ---------- */
+header { border-bottom-color: rgba(233, 196, 106, 0.45) !important; }
+footer { border-top-color: rgba(233, 196, 106, 0.35) !important; }
+.button { border-color: rgba(233, 196, 106, 0.6); }
+.button:hover { border-color: #f6dc8a; }
+
+/* ---------- "Happy New Year 2027" bunting (home page only) ---------- */
+.bunting {
   position: relative;
-  height: 84px;
-  margin-bottom: -40px;
+  margin-bottom: -56px;
   pointer-events: none;
   z-index: 50;
-  overflow: visible;
-  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5));
 }
-.garland svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.garland .bulb, .garland .g-glow { animation: bulbTwinkle 2.4s ease-in-out infinite; }
-@keyframes bulbTwinkle {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.55; }
+.bunting svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bunting text { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; text-anchor: middle; }
+.bunting .flag { animation: flagSway 4.5s ease-in-out infinite; }
+@keyframes flagSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
 }
-.garland .g-bauble { animation: baubleSwing 4.5s ease-in-out infinite; }
-@keyframes baubleSwing {
-  0%, 100% { transform: rotate(-4deg); }
-  50%      { transform: rotate(4deg); }
+
+/* ---------- Fireworks over the banner (home page only) ---------- */
+.banner.has-fireworks { position: relative; }
+.banner .fireworks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 @media (max-width: 768px) {
-  .garland { margin-bottom: -27px; }
+  .bunting { margin-bottom: -40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .snowflake, .garland .bulb, .garland .g-glow, .garland .g-bauble { animation: none; }
-  .snow-layer { display: none; }
+  .bunting .flag { animation: none; }
+  .confetti-layer, .banner .fireworks { display: none; }
 }
